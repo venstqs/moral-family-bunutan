@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moral Family Bunutan 🎄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            color: #999;
+            margin-bottom: 20px;
+            font-size: 1em;
+        }
+
+        .countdown-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .countdown-timer {
+            font-size: 1.5em;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1.1em;
+            text-align: center;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-bottom: 20px;
+            background: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            text-align: left;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            margin-top: 10px;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            margin-top: 10px;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            border: 2px solid #667eea;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #666;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+        }
+
+        .budget-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #fdcb6e;
+        }
+
+        .budget-box h4 {
+            color: #d63031;
+            margin-bottom: 8px;
+        }
+
+        .budget-box p {
+            color: #2d3436;
+            font-size: 0.95em;
+        }
+
+        .roll-container {
+            display: none;
+            margin: 30px 0;
+            height: 150px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border-radius: 20px;
+            position: relative;
+            border: 3px solid #667eea;
+        }
+
+        .roll-container.active {
+            display: block;
+        }
+
+        .roll-names {
+            animation: roll 0.1s linear infinite;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .roll-names .small {
+            font-size: 0.6em;
+            color: #999;
+            display: block;
+        }
+
+        @keyframes roll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-60px); }
+        }
+
+        .roll-names.final {
+            animation: none;
+            font-size: 2.2em;
+            color: #764ba2;
+            padding-top: 25px;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border-radius: 20px;
+            border: 3px solid #667eea;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+
+        .result-family {
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .wishlist-display {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .wishlist-display h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .error-msg {
+            background: #ffe0e0;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #d63031;
+        }
+
+        .admin-trigger {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            cursor: pointer;
+            border-radius: 50%;
+            font-size: 0.8em;
+        }
+
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .admin-overlay.show {
+            display: flex;
+        }
+
+        .admin-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .close-btn {
+            background: #d63031;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .pending-section {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ffc107;
+        }
+
+        .pending-section h3 {
+            color: #d63031;
+            margin-bottom: 15px;
+        }
+
+        .pending-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pending-badge {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #d63031;
+            font-weight: 600;
+        }
+
+        .family-section {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .family-title {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-badge {
+            background: #55efc4;
+            color: #00b894;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .progress-badge.incomplete {
+            background: #ffeaa7;
+            color: #d63031;
+        }
+
+        .member-item {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+            flex-wrap: wrap;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .member-nickname {
+            color: #999;
+            font-size: 0.9em;
+            margin-left: 8px;
+        }
+
+        .member-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-icon {
+            font-size: 1.2em;
+        }
+
+        .match-detail {
+            color: #667eea;
+            font-size: 0.85em;
+        }
+
+        .wishlist-preview {
+            color: #999;
+            font-size: 0.8em;
+            font-style: italic;
+            margin-top: 5px;
+            width: 100%;
+        }
+
+        .reset-btn {
+            background: #d63031;
+            margin-top: 20px;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            animation: confetti-fall 3s linear;
+            pointer-events: none;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .optional-label {
+            color: #999;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo" onclick="logoClick()">🎄</div>
+        <h1>Moral Family Bunutan</h1>
+        <p class="subtitle">End-Year/Reunion Exchange Gift 2025</p>
+
+        <div class="countdown-banner">
+            ⏰ Draw before Christmas Eve!
+            <div class="countdown-timer" id="countdown">Loading...</div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="step1" class="step active">
+            <div class="info-box">
+                <h3>📋 How it works:</h3>
+                <ul>
+                    <li>Select your cluster</li>
+                    <li>Choose your name</li>
+                    <li>Add a wishlist (optional!)</li>
+                    <li>Draw a name from another cluster</li>
+                    <li>Keep it secret! 🤫</li>
+                </ul>
+            </div>
+
+            <div class="budget-box">
+                <h4>💰 Budget Guidelines</h4>
+                <p>Suggested gift range: ₱500 - ₱1,000<br>It's the thought that counts! ❤️</p>
+            </div>
+
+            <select id="familySelect" onchange="loadFamilyMembers()">
+                <option value="">-- Select Your Cluster --</option>
+                <option value="1">Cluster #1 (Adrian, Xian, Mel, etc.)</option>
+                <option value="2">Cluster #2 (Lito, Michelle, Cyrus, etc.)</option>
+                <option value="3">Cluster #3 (Boy, Liza, Ann, etc.)</option>
+                <option value="4">Cluster #4 (Joel, Maricel, Monica, etc.)</option>
+                <option value="5">Cluster #5 (France, Irvin, Aika, etc.)</option>
+            </select>
+
+            <select id="memberSelect" disabled onchange="enableConfirm()">
+                <option value="">-- Select Your Name --</option>
+            </select>
+
+            <div style="text-align: left; margin-bottom: 10px;">
+                <label style="color: #667eea; font-weight: 600;">
+                    🎁 My Wishlist <span class="optional-label">(Optional)</span>
+                </label>
+            </div>
+            <textarea 
+                id="wishlistInput" 
+                placeholder="E.g., Books, Perfume, Gadgets, Clothes (Size M), Coffee..."
+                disabled
+            ></textarea>
+
+            <button class="btn" onclick="confirmSelection()" id="confirmBtn" disabled>
+                Continue →
+            </button>
+
+            <div id="errorMsg"></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step2" class="step">
+            <div class="info-box">
+                <h3>🎁 Ready to draw!</h3>
+                <p style="color: #666; margin-top: 10px;">
+                    You will receive a name from a different cluster. Remember, this is a one-time draw!
+                </p>
+            </div>
+
+            <button class="btn" onclick="startDraw()">
+                🎲 Draw My Match!
+            </button>
+
+            <button class="btn btn-secondary" onclick="goBack()">
+                ← Go Back
+            </button>
+
+            <div class="roll-container" id="rollContainer">
+                <div class="roll-names" id="rollNames"></div>
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <h2>🎅 You will give a gift to:</h2>
+                <div class="result-name" id="resultName"></div>
+                <div class="result-family" id="resultFamily"></div>
+                
+                <div class="wishlist-display" id="wishlistDisplay" style="display: none;">
+                    <h4>📝 Their Wishlist:</h4>
+                    <p id="wishlistText"></p>
+                </div>
+
+                <p style="color: #666; margin-top: 15px;">🤫 Keep this a secret!</p>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="admin-trigger" onclick="openAdmin()">⚙️</button>
+
+    <!-- Admin Panel -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <div class="admin-header">
+                <h2 style="color: #667eea;">👨‍💼 Admin Dashboard</h2>
+                <button class="close-btn" onclick="closeAdmin()">✕</button>
+            </div>
+
+            <div id="adminLogin">
+                <input 
+                    type="password" 
+                    id="adminPassword" 
+                    placeholder="Enter admin password"
+                    style="margin-bottom: 15px;"
+                >
+                <button class="btn" onclick="verifyAdmin()">Access</button>
+            </div>
+
+            <div id="adminContent" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalDraws">0</div>
+                        <div class="stat-label">Total Draws</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">29</div>
+                        <div class="stat-label">Total Members</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="completedFamilies">0</div>
+                        <div class="stat-label">Clusters Done</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="progressPercent">0%</div>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                </div>
+
+                <div class="pending-section" id="pendingSection">
+                    <h3>⏳ Haven't Drawn Yet:</h3>
+                    <div class="pending-list" id="pendingList"></div>
+                </div>
+
+                <div id="familiesContainer"></div>
+
+                <button class="btn reset-btn" onclick="resetAll()">🗑️ Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = 'MoralFamily2024!';
+        const DEADLINE = new Date('2024-12-24T23:59:59');
+
+        const EXCLUSIONS = {
+            'France': ['Irvin'],
+            'Irvin': ['France'],
+            'Maricel': ['Joel'],
+            'Joel': ['Maricel']
+        };
+
+        const families = {
+            1: [
+                { name: 'Adrian Xavier Moral', nickname: 'Bogs' },
+                { name: 'Xian Ernest Moral', nickname: 'Xian' },
+                { name: 'Mel Loberanes', nickname: 'Auntie Mel' },
+                { name: 'Cyril Moral', nickname: 'MaCy' },
+                { name: 'Ireneo Moral', nickname: 'Tatay' },
+                { name: 'Mercy Moral', nickname: 'Esong' },
+                { name: 'Marife Moral', nickname: 'Bibi' },
+                { name: 'Ronel Brugada', nickname: 'Ronel' }
+            ],
+            2: [
+                { name: 'Carlito Moral', nickname: 'Lito' },
+                { name: 'Michelle Moral', nickname: 'Michell' },
+                { name: 'Cyrus Moral', nickname: 'Nonoy' },
+                { name: 'Christine Marie Moral', nickname: 'Tintin' }
+            ],
+            3: [
+                { name: 'Arsenio Moral', nickname: 'Boy' },
+                { name: 'Analiza Moral', nickname: 'Liza' },
+                { name: 'Analy Moral', nickname: 'Ann' },
+                { name: 'Jason Ruta', nickname: 'Jason' },
+                { name: 'Jeron Andrei Moral', nickname: 'Didi' },
+                { name: 'Jio Asher', nickname: 'Jio' }
+            ],
+            4: [
+                { name: 'Joel Moral', nickname: 'Joel' },
+                { name: 'Maricel Milante Moral', nickname: 'Maricel' },
+                { name: 'Monica Moral', nickname: 'Boninay' },
+                { name: 'Jocel Moral', nickname: 'Bonday' },
+                { name: 'Marjorie Moral', nickname: 'Bochingching' },
+                { name: 'Josac Moral', nickname: 'Josac' }
+            ],
+            5: [
+                { name: 'Frances Marie Moral', nickname: 'France' },
+                { name: 'Irvin Pares', nickname: 'Irvin' },
+                { name: 'Shamika Isabel', nickname: 'Aika' },
+                { name: 'Sebastian Irvin', nickname: 'Baste' }
+            ]
+        };
+
+        let currentUser = null;
+        let matches = JSON.parse(localStorage.getItem('matches') || '{}');
+        let wishlists = JSON.parse(localStorage.getItem('wishlists') || '{}');
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = DEADLINE - now;
+            
+            if (diff <= 0) {
+                document.getElementById('countdown').textContent = 'Deadline passed!';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown').textContent = 
+                `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        }
+
+        function loadFamilyMembers() {
+            const familyNum = document.getElementById('familySelect').value;
+            const memberSelect = document.getElementById('memberSelect');
+            const wishlistInput = document.getElementById('wishlistInput');
+            const confirmBtn = document.getElementById('confirmBtn');
+            
+            memberSelect.innerHTML = '<option value="">-- Select Your Name --</option>';
+            memberSelect.disabled = true;
+            wishlistInput.disabled = true;
+            wishlistInput.value = '';
+            confirmBtn.disabled = true;
+
+            if (familyNum) {
+                families[familyNum].forEach((member, index) => {
+                    memberSelect.innerHTML += `
+                        <option value="${familyNum}-${index}">
+                            ${member.nickname} (${member.name})
+                        </option>
+                    `;
+                });
+                memberSelect.disabled = false;
+            }
+        }
+
+        function enableConfirm() {
+            const memberSelect = document.getElementById('memberSelect');
+            const wishlistInput = document.getElementById('wishlistInput');
+            const confirmBtn = document.getElementById('confirmBtn');
+            
+            if (memberSelect.value) {
+                confirmBtn.disabled = false;
+                wishlistInput.disabled = false;
+                
+                const [familyNum, memberIndex] = memberSelect.value.split('-');
+                const member = families[familyNum][memberIndex];
+                const userKey = `${familyNum}-${member.nickname}`;
+                
+                if (wishlists[userKey]) {
+                    wishlistInput.value = wishlists[userKey];
+                } else {
+                    wishlistInput.value = '';
+                }
+            } else {
+                confirmBtn.disabled = true;
+                wishlistInput.disabled = true;
+            }
+        }
+
+        function confirmSelection() {
+            const selected = document.getElementById('memberSelect').value;
+            const wishlist = document.getElementById('wishlistInput').value.trim();
+            
+            if (!selected) return;
+
+            const [familyNum, memberIndex] = selected.split('-');
+            currentUser = {
+                familyNum: familyNum,
+                ...families[familyNum][memberIndex]
+            };
+
+            const userKey = `${familyNum}-${currentUser.nickname}`;
+
+            if (wishlist) {
+                wishlists[userKey] = wishlist;
+                localStorage.setItem('wishlists', JSON.stringify(wishlists));
+            }
+
+            if (matches[userKey]) {
+                showExistingMatch(userKey);
+                return;
+            }
+
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        }
+
+        function showExistingMatch(userKey) {
+            const match = matches[userKey];
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultName = document.getElementById('resultName');
+            const resultFamily = document.getElementById('resultFamily');
+            const wishlistDisplay = document.getElementById('wishlistDisplay');
+            const wishlistText = document.getElementById('wishlistText');
+            
+            resultBox.classList.add('show');
+            resultName.textContent = match.nickname;
+            resultFamily.textContent = `Cluster #${match.familyNum}`;
+
+            const matchKey = `${match.familyNum}-${match.nickname}`;
+            if (wishlists[matchKey]) {
+                wishlistDisplay.style.display = 'block';
+                wishlistText.textContent = wishlists[matchKey];
+            }
+        }
+
+        function goBack() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('rollContainer').classList.remove('active');
+            document.getElementById('resultBox').classList.remove('show');
+        }
+
+        function startDraw() {
+            const availableFamilies = Object.keys(families).filter(f => f !== currentUser.familyNum);
+            let availableMembers = [];
+
+            availableFamilies.forEach(famNum => {
+                families[famNum].forEach(member => {
+                    const isAlreadyMatched = Object.values(matches).some(m => 
+                        m && m.familyNum === famNum && m.nickname === member.nickname
+                    );
+                    
+                    const isExcluded = EXCLUSIONS[currentUser.nickname]?.includes(member.nickname);
+                    
+                    if (!isAlreadyMatched && !isExcluded) {
+                        availableMembers.push({ ...member, familyNum: famNum });
+                    }
+                });
+            });
+
+            if (availableMembers.length === 0) {
+                alert('No more available matches from other clusters!');
+                return;
+            }
+
+            rollNames(availableMembers);
+        }
+
+        function rollNames(available) {
+            const rollContainer = document.getElementById('rollContainer');
+            const rollNames = document.getElementById('rollNames');
+            
+            rollContainer.classList.add('active');
+
+            let counter = 0;
+            const rollDuration = 3000;
+            const interval = setInterval(() => {
+                const random = available[Math.floor(Math.random() * available.length)];
+                rollNames.innerHTML = `
+                    ${random.nickname}
+                    <span class="small">Cluster #${random.familyNum}</span>
+                `;
+                counter += 100;
+
+                if (counter >= rollDuration) {
+                    clearInterval(interval);
+                    finalizeDraw(available);
+                }
+            }, 100);
+        }
+
+        function finalizeDraw(available) {
+            const rollNames = document.getElementById('rollNames');
+            const finalMatch = available[Math.floor(Math.random() * available.length)];
+            
+            rollNames.classList.add('final');
+            rollNames.innerHTML = `
+                ${finalMatch.nickname}
+                <span class="small">Cluster #${finalMatch.familyNum}</span>
+            `;
+
+            const userKey = `${currentUser.familyNum}-${currentUser.nickname}`;
+            matches[userKey] = finalMatch;
+            localStorage.setItem('matches', JSON.stringify(matches));
+
+            setTimeout(() => {
+                showFinalResult(finalMatch);
+                launchConfetti();
+            }, 1500);
+        }
+
+        function showFinalResult(match) {
+            const resultBox = document.getElementById('resultBox');
+            const resultName = document.getElementById('resultName');
+            const resultFamily = document.getElementById('resultFamily');
+            const wishlistDisplay = document.getElementById('wishlistDisplay');
+            const wishlistText = document.getElementById('wishlistText');
+            
+            document.getElementById('rollContainer').style.display = 'none';
+            resultBox.classList.add('show');
+            resultName.textContent = match.nickname;
+            resultFamily.textContent = `Cluster #${match.familyNum}`;
+
+            const matchKey = `${match.familyNum}-${match.nickname}`;
+            if (wishlists[matchKey]) {
+                wishlistDisplay.style.display = 'block';
+                wishlistText.textContent = wishlists[matchKey];
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#667eea', '#764ba2', '#ff6b6b', '#feca57', '#48dbfb'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function shareWhatsApp() {
+            // Removed
+        }
+
+        function shareResult() {
+            // Removed
+        }
+
+        let logoClicks = 0;
+        function logoClick() {
+            logoClicks++;
+            if (logoClicks === 5) {
+                openAdmin();
+                logoClicks = 0;
+            }
+        }
+
+        function openAdmin() {
+            document.getElementById('adminOverlay').classList.add('show');
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminOverlay').classList.remove('show');
+        }
+
+        function verifyAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+                updateAdminDashboard();
+            } else {
+                alert('Incorrect password!');
+            }
+        }
+
+        function updateAdminDashboard() {
+            const totalDraws = Object.keys(matches).length;
+            const totalMembers = Object.values(families).reduce((sum, f) => sum + f.length, 0);
+            const progress = Math.round((totalDraws / totalMembers) * 100);
+
+            document.getElementById('totalDraws').textContent = totalDraws;
+            document.getElementById('progressPercent').textContent = progress + '%';
+
+            const pendingList = document.getElementById('pendingList');
+            pendingList.innerHTML = '';
+            let hasPending = false;
+
+            Object.keys(families).forEach(famNum => {
+                families[famNum].forEach(member => {
+                    const userKey = `${famNum}-${member.nickname}`;
+                    if (!matches[userKey]) {
+                        hasPending = true;
+                        pendingList.innerHTML += `
+                            <div class="pending-badge">${member.nickname} (F${famNum})</div>
+                        `;
+                    }
+                });
+            });
+
+            document.getElementById('pendingSection').style.display = hasPending ? 'block' : 'none';
+
+            let completedCount = 0;
+            const container = document.getElementById('familiesContainer');
+            container.innerHTML = '';
+
+            Object.keys(families).forEach(famNum => {
+                const familyMembers = families[famNum];
+                const drawnCount = familyMembers.filter(m => 
+                    matches[`${famNum}-${m.nickname}`]
+                ).length;
+                const isComplete = drawnCount === familyMembers.length;
+                if (isComplete) completedCount++;
+
+                let html = `
+                    <div class="family-section">
+                        <div class="family-title">
+                            Cluster #${famNum}
+                            <span class="progress-badge ${isComplete ? '' : 'incomplete'}">
+                                ${drawnCount}/${familyMembers.length}
+                            </span>
+                        </div>
+                `;
+
+                familyMembers.forEach(member => {
+                    const userKey = `${famNum}-${member.nickname}`;
+                    const match = matches[userKey];
+                    const wishlist = wishlists[userKey];
+                    
+                    html += `
+                        <div class="member-item">
+                            <div style="flex: 1;">
+                                <span class="member-name">${member.nickname}</span>
+                                <span class="member-nickname">${member.name}</span>
+                                ${wishlist ? `<div class="wishlist-preview">💭 ${wishlist}</div>` : ''}
+                            </div>
+                            <div class="member-status">
+                                ${match ? 
+                                    `<span class="status-icon">✅</span>
+                                     <span class="match-detail">→ ${match.nickname} (F${match.familyNum})</span>` :
+                                    `<span class="status-icon">⏳</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML += html;
+            });
+
+            document.getElementById('completedFamilies').textContent = completedCount;
+        }
+
+        function resetAll() {
+            if (confirm('⚠️ Delete ALL data? Cannot be undone!')) {
+                if (confirm('Really sure?')) {
+                    matches = {};
+                    wishlists = {};
+                    localStorage.clear();
+                    alert('All data reset!');
+                    location.reload();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
