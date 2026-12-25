@@ -1,37 +1,61 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pullTab, signInAs } from '@/app/actions';
 import type { Board, BoardMember, Me } from '@/lib/types';
-import { throwPaper } from './confetti';
-import { cheer } from './sound';
-import { Strip } from './Strip';
+import { LightShow } from './LightShow';
+import { ParolArt, parolColors } from './ParolArt';
+import type { Pick } from './Scene';
+import { powerUp, showTune } from './sound';
 import { Wishlist } from './Wishlist';
 
-export type DialogMode = { kind: 'pull'; ticket: number } | { kind: 'signin' };
-type Step = 'who' | 'pin' | 'strip' | 'folded' | 'reveal';
+export type DialogMode = ({ kind: 'pull' } & Pick) | { kind: 'signin' } | { kind: 'again' };
+type Step = 'who' | 'pin' | 'light' | 'reveal';
+
+const POWER_UP_MS = 1200;
+/** Seconds of light show before the name. Matches the four bars of the tune. */
+const NAME_AT = 2.9;
+/** Share of the lantern that opens up for the name. */
+const HOLE = 0.6;
 
 export function PullDialog({ mode, board, me, setMe, refresh, onClose }: {
   mode: DialogMode; board: Board; me: Me | null; setMe: (m: Me | null) => void;
   refresh: () => Promise<void>; onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState<Step>(me ? 'strip' : 'who');
+  const parol = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<Step>(mode.kind === 'again' ? 'reveal' : me ? 'light' : 'who');
   const [who, setWho] = useState<BoardMember | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState(false);
 
-  useEffect(() => {
+  // Runs once, when the dialog opens.
+  useLayoutEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
+    // The parol flies here from the wire it was pulled off.
+    if (mode.kind !== 'pull' || !parol.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = parol.current.getBoundingClientRect();
+    const x = mode.from.left + mode.from.width / 2 - (to.left + to.width / 2);
+    const y = mode.from.top + mode.from.height / 2 - (to.top + to.height / 2);
+    parol.current.animate(
+      [
+        { transform: `translate(${x}px, ${y}px) scale(${mode.from.width / to.width})` },
+        { transform: `translate(${x * 0.4}px, ${y * 0.4 + 40}px) scale(.8) rotate(-24deg)`, offset: 0.45 },
+        { transform: 'none' },
+      ],
+      { duration: 650, easing: 'cubic-bezier(.2, .9, .3, 1.15)' },
+    );
   }, []);
 
-  // Each step replaces the last, so move focus to its heading for screen readers.
+  // Each step replaces the last, so move focus along for keyboards and screen readers.
   useEffect(() => { ref.current?.querySelector<HTMLElement>('[data-focus]')?.focus(); }, [step]);
 
+  const close = () => ref.current?.close();
+
   function closeToWishlist() {
-    ref.current?.close();
+    close();
     // Wait for the dialog to go, or it would take focus back.
     setTimeout(() => document.getElementById('wish')?.focus(), 50);
   }
@@ -45,43 +69,52 @@ export function PullDialog({ mode, board, me, setMe, refresh, onClose }: {
     if (!r.ok) return setError(r.error);
     setMe(r.data);
     if (r.data.bunot) setStep('reveal');
-    else if (mode.kind === 'pull') setStep('strip');
+    else if (mode.kind === 'pull') setStep('light');
     else closeToWishlist();
   }
 
-  async function tear(): Promise<boolean> {
-    if (mode.kind !== 'pull') return false;
+  async function light() {
+    if (mode.kind !== 'pull' || busy) return;
+    setBusy(true);
     setError('');
-    const [r] = await Promise.all([pullTab(mode.ticket), new Promise((f) => setTimeout(f, 650))]);
+    powerUp();
+    const [r] = await Promise.all([pullTab(mode.ticket), new Promise((f) => setTimeout(f, POWER_UP_MS))]);
+    setBusy(false);
     if (!r.ok) {
       setError(r.error);
       if (r.code === 'signed_out') { setMe(null); setStep('who'); }
       void refresh();
-      return false;
+      return;
     }
     setMe(r.data);
     setFresh(true);
-    setStep('folded');
-    return true;
+    setStep('reveal');
+    showTune();
   }
 
-  function unfold() {
-    setStep('reveal');
-    cheer();
-    throwPaper();
-  }
+  const bunot = me?.bunot;
+  const openAt = fresh ? NAME_AT : 0.5;
+  const longest = Math.max(4, ...(bunot?.name.split(/\s+/).map((w) => w.length) ?? []));
 
   return (
-    <dialog ref={ref} className={`pull step-${step}`} onClose={onClose} aria-label="Your bunot">
-      <button className="close" onClick={() => ref.current?.close()} aria-label="Close">
-        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden>
+    <dialog ref={ref} className={`stage step-${step}`} onClose={onClose} aria-label="Your bunot">
+      <button className="close" onClick={close} aria-label="Close">
+        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden>
           <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       </button>
 
+      {mode.kind === 'pull' && step !== 'reveal' && (
+        <div ref={parol} className={busy && step === 'light' ? 'prize charging' : 'prize'}
+          style={{ '--c': parolColors(mode.ticket - 1)[0] } as React.CSSProperties}>
+          <span className="halo" />
+          <ParolArt i={mode.ticket - 1} label={mode.ticket} />
+        </div>
+      )}
+
       {step === 'who' && (
-        <>
-          <h2 tabIndex={-1} data-focus>Who are you?</h2>
+        <div className="panel">
+          <h2 tabIndex={-1} data-focus>{mode.kind === 'pull' ? 'Got it! Who are you?' : 'Who are you?'}</h2>
           <p className="error" role="alert">{error}</p>
           <div className="names">
             {board.clusters.filter((c) => c.members.length).map((c) => (
@@ -97,15 +130,15 @@ export function PullDialog({ mode, board, me, setMe, refresh, onClose }: {
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
 
       {step === 'pin' && who && (
-        <form className="pin" onSubmit={(e) => {
+        <form className="panel pin" onSubmit={(e) => {
           e.preventDefault();
           void submitPin(String(new FormData(e.currentTarget).get('pin') ?? ''));
         }}>
-          <h2>{who.hasPin ? `Welcome back, ${who.name}` : `Hi, ${who.name}`}</h2>
+          <h2>{who.hasPin ? `Welcome back, ${who.name}` : `Hi, ${who.name}!`}</h2>
           <label htmlFor="pin">{who.hasPin ? 'Your 4-digit PIN' : 'Make a 4-digit PIN'}</label>
           <p className="hint" id="pin-hint">
             {who.hasPin ? 'Forgot it? The organizer can reset it for you.'
@@ -121,44 +154,35 @@ export function PullDialog({ mode, board, me, setMe, refresh, onClose }: {
         </form>
       )}
 
-      {step === 'strip' && mode.kind === 'pull' && (
-        <>
-          <h2 tabIndex={-1} data-focus>Pull it down</h2>
-          <Strip ticket={mode.ticket} onTear={tear} />
-          <p className="error" role="alert">{error}</p>
-          {error && <button className="btn quiet" onClick={() => ref.current?.close()}>Back to the board</button>}
-        </>
-      )}
-
-      {step === 'folded' && mode.kind === 'pull' && (
-        <div className="folded">
+      {step === 'light' && mode.kind === 'pull' && (
+        <div className="panel light-panel">
           <h2>Nobody looking?</h2>
-          <button className="packet" onClick={unfold} data-focus aria-label="Open the slip">
-            <span>{mode.ticket}</span>
-          </button>
-          <button className="btn" onClick={unfold}>Open it</button>
+          <p>The name shows up when you light it.</p>
+          <p className="error" role="alert">{error}</p>
+          {error
+            ? <button className="btn" onClick={close}>Pick another parol</button>
+            : <button className="btn big" data-focus disabled={busy} onClick={light}>{busy ? 'Lighting up' : 'Light my parol'}</button>}
         </div>
       )}
 
-      {step === 'reveal' && me?.bunot && (
-        <>
-          <h2 tabIndex={-1} data-focus className="sr">You are giving to {me.bunot.name}, {me.bunot.cluster}</h2>
-          <div className="slip big">
-            <p className="fold">{fresh ? `Tab ${me.bunot.ticket} says you are giving to` : 'You are giving to'}</p>
-            <p className="fold slip-name" aria-hidden>
-              {[...me.bunot.name].map((ch, i) => (
-                <span key={i} className="ink" style={{ '--i': i } as React.CSSProperties}>{ch}</span>
-              ))}
-            </p>
-            <p className="fold">{me.bunot.cluster}</p>
+      {step === 'reveal' && bunot && (
+        <div className="reveal" style={{ '--open': `${openAt}s` } as React.CSSProperties}>
+          <h2 tabIndex={-1} data-focus className="sr">You are giving to {bunot.name}, {bunot.cluster}</h2>
+          <div className="show">
+            <LightShow hole={HOLE} openAt={openAt} />
+            <div className="show-name" aria-hidden>
+              <span>You are giving to</span>
+              <strong style={{ '--letters': longest } as React.CSSProperties}>{bunot.name}</strong>
+              <span>{bunot.cluster}</span>
+            </div>
           </div>
           <div className="after">
-            <Wishlist name={me.bunot.name} text={me.bunot.wishlist} />
-            <button className="btn" onClick={() => (fresh && !me.wishlist ? closeToWishlist() : ref.current?.close())}>
+            <Wishlist name={bunot.name} text={bunot.wishlist} />
+            <button className="btn big" onClick={() => (fresh && !me.wishlist ? closeToWishlist() : close())}>
               {fresh && !me.wishlist ? 'Now write my wishlist' : 'Done'}
             </button>
           </div>
-        </>
+        </div>
       )}
     </dialog>
   );

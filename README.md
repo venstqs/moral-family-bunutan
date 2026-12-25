@@ -1,36 +1,39 @@
 # Moral Family Bunutan
 
-Our family exchange gift draw, made like a **palabunutan** card from the sari-sari store. Pull a numbered tab, get a name, keep it secret.
+Our family exchange gift draw, set on a barrio street on Christmas night. Pull down a parol, light it up, and see who you are giving to.
 
 **[Open the bunutan](https://moral-family-bunutan.vercel.app)** (you need the family code from the group chat)
 
-![The board, with some tabs already torn off and a parol lighting up as people pull](docs/board.png)
+![A night street with 24 parols on wires, some lit, above a row of houses](docs/board.png)
 
-| Pull the tab | Open the slip |
+| Pull a parol | Light it up |
 | :---: | :---: |
-| <img src="docs/pull.png" width="280" alt="A paper tab tearing along a jagged edge"> | <img src="docs/reveal.png" width="280" alt="A white slip with a handwritten name, and paper scraps in the air"> |
+| <img src="docs/pull.png" width="280" alt="A parol stretched down on its string, bending the wire"> | <img src="docs/reveal.png" width="280" alt="A giant lantern of colored lights with a name in the middle"> |
 
 The names in these pictures are made up.
 
 ## How to join
 
 1. Open the site and type the family code.
-2. Tap any tab, pick your name, and make a 4-digit PIN.
-3. Pull the tab down until it tears, then open the slip.
-4. Write your wishlist, so whoever pulled you knows what to get.
+2. Pull any unlit parol down until the string snaps. Tapping it works too.
+3. Pick your name and make a 4-digit PIN.
+4. Check that nobody is looking, then tap **Light my parol**.
+5. Write your wishlist, so whoever pulled you knows what to get.
 
 Want to see your name again? Tap **Pick my name** and enter your PIN. A whole household can share one phone.
 
 ## What makes it fun
 
-- Each pull lights one bulb on the parol. When everyone has pulled, the whole star twinkles.
-- When someone pulls, their tab falls off everyone else's screen too.
-- The slip stays folded until you tap it, so you can hide your screen first.
+- The parols swing and chime when you swipe across them.
+- Your name appears inside a giant lantern light show, like the ones in Pampanga.
+- Each cluster has a house. A window lights up for every person who has pulled.
+- A jeepney drives by with the name of whoever just pulled.
+- The sky gets warmer with every pull, and there are fireworks when everyone is done.
 
 ## What keeps it fair
 
 - You never get someone from your own cluster.
-- The name is picked at random when the tab tears. The number you choose makes no difference.
+- The name is picked at random when you light the parol. The number you choose makes no difference.
 - The draw holds back any name that would leave the last person with only their own cluster.
 - Everyone can see who has pulled. Nobody can see who got whom, except the organizer, after a warning.
 

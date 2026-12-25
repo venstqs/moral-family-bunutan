@@ -2,8 +2,8 @@ import type { Result } from './types';
 
 const messages: Record<string, string> = {
   closed: 'The draw is not open right now. Ask the organizer to open it.',
-  bad_ticket: 'That tab is not on the board anymore. Pick another one.',
-  ticket_taken: 'Someone just pulled that tab. Pick another one.',
+  bad_ticket: 'That parol is not on the wires anymore. Pick another one.',
+  ticket_taken: 'Someone just pulled that parol. Pick another one.',
   no_name_left: 'No name from another cluster is left. Ask the organizer to check the family list.',
   no_member: 'That name is no longer on the family list.',
   would_break_draw: 'Not saved. With that change, someone would have to pull a name from their own cluster. Reset the draw first, or add people to other clusters too.',

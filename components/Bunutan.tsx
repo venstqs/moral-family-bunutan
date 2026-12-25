@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { saveWishlist, signOut } from '@/app/actions';
 import type { Board, EventInfo, Me } from '@/lib/types';
-import { Parol } from './Parol';
 import { PullDialog, type DialogMode } from './PullDialog';
+import { Scene } from './Scene';
 import { setSound, soundOn } from './sound';
-import { Wishlist } from './Wishlist';
 
 const REFRESH_MS = 8000;
 
@@ -14,28 +13,8 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
   const [board, setBoard] = useState(initialBoard);
   const [me, setMe] = useState(initialMe);
   const [dialog, setDialog] = useState<DialogMode | null>(null);
-  const [falling, setFalling] = useState<ReadonlySet<number>>(new Set());
-  const [news, setNews] = useState('');
+  const [news, setNews] = useState<{ id: number; text: string } | null>(null);
   const before = useRef(initialBoard);
-
-  // When a refresh brings new pulls, tear those tabs off here too and say who it was.
-  useEffect(() => {
-    const old = before.current;
-    before.current = board;
-    const torn = board.tickets.filter((t) => !old.tickets.includes(t));
-    if (!torn.length) return;
-    setFalling((f) => new Set([...f, ...torn]));
-    const had = new Set(old.clusters.flatMap((c) => c.members).filter((m) => m.hasPulled).map((m) => m.id));
-    const names = board.clusters.flatMap((c) => c.members)
-      .filter((m) => m.hasPulled && !had.has(m.id) && m.id !== me?.id).map((m) => m.name);
-    if (names.length) setNews(`${names.join(' and ')} just pulled a tab`);
-  }, [board, me?.id]);
-
-  useEffect(() => {
-    if (!news) return;
-    const timer = setTimeout(() => setNews(''), 5000);
-    return () => clearTimeout(timer);
-  }, [news]);
 
   const refresh = useCallback(async () => {
     try {
@@ -55,53 +34,44 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
   const people = board.clusters.flatMap((c) => c.members);
   const pulled = people.filter((p) => p.hasPulled).length;
   const done = people.length > 0 && pulled === people.length;
-  const taken = new Set(board.tickets);
-  const tabs = Math.max(people.length, ...board.tickets);
+  const total = Math.max(people.length, ...board.tickets);
   const canPull = board.event.is_open && !me?.bunot;
+  const mine = me?.bunot?.ticket;
+  // Scene compares sets to spot new lights, so only build a new one when the tickets change.
+  const key = [...new Set([...board.tickets, ...(mine && !dialog ? [mine] : [])])].sort((a, b) => a - b).join();
+  const lit = useMemo(() => new Set(key ? key.split(',').map(Number) : []), [key]);
 
-  let line = 'Pick any tab and pull. The name inside is who you give a gift to.';
+  // The jeepney carries the news when someone else pulls.
+  useEffect(() => {
+    const had = new Set(before.current.clusters.flatMap((c) => c.members).filter((m) => m.hasPulled).map((m) => m.id));
+    before.current = board;
+    const names = board.clusters.flatMap((c) => c.members)
+      .filter((m) => m.hasPulled && !had.has(m.id) && m.id !== me?.id).map((m) => m.name);
+    if (names.length) setNews({ id: Date.now(), text: `${new Intl.ListFormat('en').format(names)} just pulled!` });
+  }, [board, me?.id]);
+
+  let line = 'Grab an unlit parol and pull it down. Inside is who you give a gift to.';
   if (!people.length) line = 'The family list is not in yet. Check back soon.';
-  else if (done) line = 'Every tab is pulled. Everyone has someone to shop for.';
-  else if (me?.bunot) line = `You pulled tab ${me.bunot.ticket}. Keep the name to yourself.`;
+  else if (done) line = 'Every parol is lit. Everyone has someone to shop for!';
+  else if (mine) line = `Parol ${mine} is yours. Keep the name to yourself!`;
   else if (!board.event.is_open) line = 'The draw is not open yet. You can write your wishlist now.';
 
   return (
-    <main className="page">
-      <section className="card board-card" aria-labelledby="title">
-        <header className="card-head">
+    <main className="home" style={{ '--glow': people.length ? pulled / people.length : 0 } as React.CSSProperties}>
+      <Scene total={total} lit={lit} mine={mine} picked={dialog?.kind === 'pull' ? dialog.ticket : undefined}
+        canPull={canPull} paused={dialog !== null} done={done} clusters={board.clusters} news={dialog ? null : news}
+        onPick={(p) => setDialog({ kind: 'pull', ...p })}>
+        <header className="sign">
           <h1 id="title">{board.event.title}</h1>
           <Details event={board.event} />
+          <p className="line">{line}</p>
         </header>
-        <div className="board">
-          <p className="board-line">{line}</p>
-          <ol className="tabs">
-            {Array.from({ length: tabs }, (_, i) => i + 1).map((n) => {
-              const mine = me?.bunot?.ticket === n;
-              return (
-                <li key={n} style={{ '--i': n } as React.CSSProperties}>
-                  {falling.has(n) && <span className="tab falling" aria-hidden><span>{n}</span></span>}
-                  {taken.has(n) || mine ? (
-                    <span className={mine ? 'tab gone mine' : 'tab gone'}>
-                      <span className="sr">Tab {n}, {mine ? 'yours' : 'pulled'}</span>
-                      {mine && <span className="mine-mark" aria-hidden>Yours</span>}
-                    </span>
-                  ) : (
-                    <button className="tab" disabled={!canPull} aria-label={`Pull tab ${n}`}
-                      onClick={() => setDialog({ kind: 'pull', ticket: n })}>
-                      <span>{n}</span>
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          <SoundSwitch />
-        </div>
-      </section>
+      </Scene>
+      <p className="sr" role="status">{news?.text}</p>
 
-      <div className="side">
+      <div className="below">
         {me ? (
-          <Mine me={me} setMe={setMe} />
+          <Mine me={me} setMe={setMe} showBunot={() => setDialog({ kind: 'again' })} />
         ) : people.length > 0 && (
           <section className="who">
             <h2>{pulled ? 'Already pulled?' : 'Got a wishlist?'}</h2>
@@ -112,7 +82,6 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
 
         {people.length > 0 && (
           <section className="roll">
-            <Parol lit={people.map((p) => p.hasPulled)} />
             <h2>{pulled} of {people.length} have pulled</h2>
             {board.clusters.filter((c) => c.members.length).map((c) => (
               <div key={c.id} className="roll-cluster">
@@ -128,9 +97,8 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
             ))}
           </section>
         )}
+        <SoundSwitch />
       </div>
-
-      <p className={news && !dialog ? 'toast news' : 'toast empty'} role="status">{!dialog && news}</p>
 
       {dialog && (
         <PullDialog mode={dialog} board={board} me={me} setMe={setMe} refresh={refresh}
@@ -173,8 +141,7 @@ function Details({ event }: { event: EventInfo }) {
   );
 }
 
-function Mine({ me, setMe }: { me: Me; setMe: (m: Me | null) => void }) {
-  const [shown, setShown] = useState(false);
+function Mine({ me, setMe, showBunot }: { me: Me; setMe: (m: Me | null) => void; showBunot: () => void }) {
   const [busy, start] = useTransition();
   const [status, setStatus] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
@@ -188,20 +155,11 @@ function Mine({ me, setMe }: { me: Me; setMe: (m: Me | null) => void }) {
 
   return (
     <section className="mine-panel">
-      <h2>Hi, {me.name}</h2>
+      <h2>Hi, {me.name}!</h2>
       {me.bunot && (
         <div className="my-bunot">
-          <button className="btn" aria-expanded={shown} onClick={() => setShown(!shown)}>
-            {shown ? 'Hide my bunot' : 'Show my bunot'}
-          </button>
-          {shown ? (
-            <div className="slip">
-              <p className="fold">You are giving to</p>
-              <p className="fold slip-name">{me.bunot.name}</p>
-              <p className="fold">{me.bunot.cluster}</p>
-              <div className="fold"><Wishlist name={me.bunot.name} text={me.bunot.wishlist} /></div>
-            </div>
-          ) : <p className="hint">Check that nobody is looking over your shoulder.</p>}
+          <button className="btn" onClick={showBunot}>Show my bunot</button>
+          <p className="hint">Check that nobody is looking over your shoulder.</p>
         </div>
       )}
       <form onSubmit={(e) => { e.preventDefault(); save(); }}>
