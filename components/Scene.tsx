@@ -2,8 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BoardCluster } from '@/lib/types';
+import type { Fx } from './Fx';
 import { ParolArt, parolColors } from './ParolArt';
-import { chime, horn, snap } from './sound';
+import { chime, firework, horn, snap } from './sound';
+import { Street } from './Street';
 
 /** Pixels of pull before the string snaps. */
 const SNAP_AT = 78;
@@ -23,10 +25,11 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export type Pick = { ticket: number; from: DOMRect };
 
-export function Scene({ total, lit, mine, picked, canPull, paused, done, clusters, news, onPick, children }: {
+export function Scene({ total, lit, mine, picked, canPull, paused, party, clusters, news, fx, fruit, onPick, children }: {
   total: number; lit: ReadonlySet<number>; mine?: number; picked?: number;
-  canPull: boolean; paused: boolean; done: boolean;
+  canPull: boolean; paused: boolean; party: number;
   clusters: BoardCluster[]; news: { id: number; text: string } | null;
+  fx: React.RefObject<Fx | null>; fruit: (n: number) => React.ReactNode;
   onPick: (p: Pick) => void; children: React.ReactNode;
 }) {
   const area = useRef<HTMLDivElement>(null);
@@ -44,8 +47,8 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
   const rowCount = Math.ceil(total / columns);
 
   // Values the animation loop reads without restarting.
-  const now = useRef({ picked, paused, done });
-  now.current = { picked, paused, done };
+  const now = useRef({ picked, paused });
+  now.current = { picked, paused };
 
   // Hang everything. Runs again when the screen or the family changes size.
   useLayoutEffect(() => {
@@ -97,8 +100,6 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
     const still = calm();
     let raf = 0;
     let last = performance.now();
-    let nextFirework = 0;
-    let fireworks = 24;
 
     const frame = (time: number) => {
       raf = requestAnimationFrame(frame);
@@ -168,11 +169,6 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
         c.stroke();
       });
 
-      if (now.current.done && !still && fireworks > 0 && time > nextFirework) {
-        fireworks--;
-        nextFirework = time + 700 + Math.random() * 900;
-        burst(w * (0.1 + Math.random() * 0.8), h * (0.1 + Math.random() * 0.6), Math.floor(Math.random() * 25), 46);
-      }
       sparks.current = sparks.current.filter((s) => s.life > 0);
       for (const s of sparks.current) {
         s.vy += 260 * dt;
@@ -201,6 +197,18 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
       removeEventListener('deviceorientation', lean);
     };
   }, []);
+
+  // Everyone has pulled, or it is midnight: this many fireworks by themselves.
+  useEffect(() => {
+    let left = party;
+    const timer = setInterval(() => {
+      if (left <= 0) return clearInterval(timer);
+      if (now.current.paused || document.visibilityState !== 'visible') return;
+      left--;
+      fx.current?.rocket(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.12 + Math.random() * 0.45));
+    }, 900);
+    return () => clearInterval(timer);
+  }, [party, fx]);
 
   function burst(x: number, y: number, i: number, count = 30) {
     if (calm()) return;
@@ -270,7 +278,13 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
   }
 
   return (
-    <section className="scene" aria-labelledby="title" onPointerMove={sweep}>
+    <section className="scene" aria-labelledby="title" onPointerMove={sweep}
+      onClick={(e) => {
+        // Any bit of sky.
+        if ((e.target as Element).closest('button')) return;
+        firework();
+        fx.current?.rocket(e.clientX, e.clientY);
+      }}>
       <Sky />
       {children}
       <div ref={area} className={ready ? 'wires ready' : 'wires'} style={{ '--rows': rowCount } as React.CSSProperties}>
@@ -324,7 +338,11 @@ export function Scene({ total, lit, mine, picked, canPull, paused, done, cluster
           })}
         </ol>
       </div>
-      <Street clusters={clusters} />
+      <Street clusters={clusters} fruit={fruit} launch={(el) => {
+        const r = el.getBoundingClientRect();
+        firework();
+        fx.current?.rocket(innerWidth * (0.2 + Math.random() * 0.6), Math.max(70, r.top - 260 - Math.random() * 160), r.left + r.width / 2, r.top + 10);
+      }} />
       {news && <Jeepney key={news.id} text={news.text} />}
     </section>
   );
@@ -335,6 +353,9 @@ export function Sky() {
     <div className="sky" aria-hidden>
       <div className="stars" />
       <div className="dawn" />
+      <div className="meteor" />
+      <div className="cloud" />
+      <div className="cloud low" />
       <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
         <circle className="moon" cx="600" cy="330" r="210" />
         <path className="hill far" d="M0 290Q150 190 330 262T640 236T930 250T1200 200V400H0z" />
@@ -348,24 +369,6 @@ export function Sky() {
           ))}
         </g>
       </svg>
-    </div>
-  );
-}
-
-/** One house per cluster, one window per person. A window lights when that person has pulled. */
-function Street({ clusters }: { clusters: BoardCluster[] }) {
-  return (
-    <div className="street" aria-hidden>
-      {clusters.filter((c) => c.members.length).map((c, i) => (
-        <div key={c.id} className={`house roof-${i % 3}`}>
-          <div className="roof" />
-          <div className="wall">
-            {c.members.map((m) => <span key={m.id} className={m.hasPulled ? 'window on' : 'window'} />)}
-          </div>
-          <span className="house-name">{c.name}</span>
-        </div>
-      ))}
-      <div className="road" />
     </div>
   );
 }

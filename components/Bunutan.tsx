@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { saveWishlist, signOut } from '@/app/actions';
 import type { Board, EventInfo, Me } from '@/lib/types';
+import { Countdown } from './Countdown';
+import { FruitArt, FRUITS, LuckTray, savedFruits, saveFruits } from './Fruit';
+import { FxLayer, type Fx } from './Fx';
 import { PullDialog, type DialogMode } from './PullDialog';
 import { Scene } from './Scene';
-import { setSound, soundOn } from './sound';
+import { pop, setSound, showTune, soundOn } from './sound';
 
 const REFRESH_MS = 8000;
 
@@ -15,6 +18,31 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
   const [dialog, setDialog] = useState<DialogMode | null>(null);
   const [news, setNews] = useState<{ id: number; text: string } | null>(null);
   const before = useRef(initialBoard);
+  const fx = useRef<Fx>(null);
+  const [midnight, setMidnight] = useState(false);
+  const strikeTwelve = useCallback(() => setMidnight(true), []);
+  const [found, setFound] = useState<number[]>([]);
+  const [justFound, setJustFound] = useState(false);
+  useEffect(() => setFound(savedFruits()), []);
+  useEffect(() => {
+    if (!justFound) return;
+    const t = setTimeout(() => setJustFound(false), 2600);
+    return () => clearTimeout(t);
+  }, [justFound, found]);
+
+  function find(n: number) {
+    const next = [...found, n];
+    pop(next.length);
+    setFound(next);
+    saveFruits(next);
+    setJustFound(true);
+    if (next.length === 12) { showTune(); fx.current?.coins(); }
+  }
+  const fruit = (n: number) => !found.includes(n) && (
+    <button key={n} className={`fruit fruit-${n}`} aria-label={`Pick up the ${FRUITS[n].toLowerCase()}`} onClick={() => find(n)}>
+      <FruitArt n={n} />
+    </button>
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -59,17 +87,21 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
   return (
     <main className="home" style={{ '--glow': people.length ? pulled / people.length : 0 } as React.CSSProperties}>
       <Scene total={total} lit={lit} mine={mine} picked={dialog?.kind === 'pull' ? dialog.ticket : undefined}
-        canPull={canPull} paused={dialog !== null} done={done} clusters={board.clusters} news={dialog ? null : news}
+        canPull={canPull} paused={dialog !== null} party={midnight ? 90 : done ? 24 : 0} fx={fx} fruit={fruit} clusters={board.clusters} news={dialog ? null : news}
         onPick={(p) => setDialog({ kind: 'pull', ...p })}>
         <header className="sign">
-          <h1 id="title">{board.event.title}</h1>
+          <Title text={board.event.title} />
+          {board.event.event_date && <Countdown date={board.event.event_date} onZero={strikeTwelve} />}
           <Details event={board.event} />
           <p className="line">{line}</p>
         </header>
       </Scene>
+      <FxLayer fx={fx} />
       <p className="sr" role="status">{news?.text}</p>
+      {justFound && <p className="found" role="status">{found.length === 12 ? 'All 12! Swerte!' : `${found.length} of 12 round fruits`}</p>}
 
       <div className="below">
+        {fruit(8)}{fruit(9)}{fruit(10)}{fruit(11)}
         {me ? (
           <Mine me={me} setMe={setMe} showBunot={() => setDialog({ kind: 'again' })} />
         ) : people.length > 0 && (
@@ -83,8 +115,8 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
         {people.length > 0 && (
           <section className="roll">
             <h2>{pulled} of {people.length} have pulled</h2>
-            {board.clusters.filter((c) => c.members.length).map((c) => (
-              <div key={c.id} className="roll-cluster">
+            {board.clusters.filter((c) => c.members.length).map((c, i) => (
+              <div key={c.id} className={`roll-cluster house-${i % 5}`}>
                 <h3>{c.name}</h3>
                 <ul>
                   {c.members.map((m) => (
@@ -97,6 +129,7 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
             ))}
           </section>
         )}
+        <LuckTray found={found} again={() => { setFound([]); saveFruits([]); }} />
         <SoundSwitch />
       </div>
 
@@ -105,6 +138,22 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
           onClose={() => { setDialog(null); void refresh(); }} />
       )}
     </main>
+  );
+}
+
+/** Every letter is on its own spring, and hops when a finger passes over it. */
+function Title({ text }: { text: string }) {
+  let n = 0;
+  return (
+    <h1 id="title" aria-label={text}>
+      {text.split(' ').map((word, w) => (
+        <span key={w} aria-hidden>
+          <span className="word">
+            {[...word].map((letter, k) => <span key={k} className="letter" style={{ animationDelay: `${n++ * 0.035}s` }}><i>{letter}</i></span>)}
+          </span>{' '}
+        </span>
+      ))}
+    </h1>
   );
 }
 
@@ -124,15 +173,12 @@ function Details({ event }: { event: EventInfo }) {
         weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC',
       })
     : '';
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
-  const days = event.event_date ? Math.round((Date.parse(event.event_date) - Date.parse(today)) / 864e5) : -1;
   const when = [date, event.event_time].filter(Boolean).join(', ');
-  const left = days === 0 ? 'Today!' : days === 1 ? 'Tomorrow' : days > 1 ? `${days} days to go` : '';
   if (!when && !event.place && !event.budget && !event.note) return null;
   return (
     <div className="details">
       <dl>
-        {when && <div><dt>When</dt><dd>{when}{left && <em suppressHydrationWarning>{left}</em>}</dd></div>}
+        {when && <div><dt>When</dt><dd>{when}</dd></div>}
         {event.place && <div><dt>Where</dt><dd>{event.place}</dd></div>}
         {event.budget && <div><dt>Budget</dt><dd>{event.budget}</dd></div>}
       </dl>

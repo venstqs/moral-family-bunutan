@@ -1,6 +1,6 @@
 # Moral Family Bunutan
 
-Our family exchange gift draw, set on a barrio street on Christmas night. Pull down a parol, light it up, and see who you are giving to.
+Our family exchange gift draw, set on a barrio street on New Year's Eve. Pull down a parol, light it up, and see who you are giving to.
 
 **[Open the bunutan](https://moral-family-bunutan.vercel.app)** (you need the family code from the group chat)
 
@@ -10,7 +10,9 @@ Our family exchange gift draw, set on a barrio street on Christmas night. Pull d
 | :---: | :---: |
 | <img src="docs/pull.png" width="280" alt="A parol stretched down on its string, bending the wire"> | <img src="docs/reveal.png" width="280" alt="A giant lantern of colored lights with a name in the middle"> |
 
-The names in these pictures are made up.
+![The street: a church, five painted houses, carolers, a bibingka stall, a firework and a dog](docs/street.png)
+
+The names and address in these pictures are made up.
 
 ## How to join
 
@@ -26,7 +28,11 @@ Want to see your name again? Tap **Pick my name** and enter your PIN. A whole ho
 
 - The parols swing and chime when you swipe across them.
 - Your name appears inside a giant lantern light show, like the ones in Pampanga.
+- Tap the sky for fireworks. They burst into parols, hearts and rings.
 - Each cluster has a house. A window lights up for every person who has pulled.
+- Tap the church, the carolers, the bibingka stall or the dog, and they answer.
+- Twelve round fruits are hiding on the page for New Year luck. Find them all.
+- A clock counts down to midnight on New Year's Eve, then the whole sky goes off.
 - A jeepney drives by with the name of whoever just pulled.
 - The sky gets warmer with every pull, and there are fireworks when everyone is done.
 

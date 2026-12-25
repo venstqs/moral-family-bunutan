@@ -6,19 +6,44 @@ const INKS = ['#FF3D77', '#FFC83D', '#FFF6DF', '#33D6A0', '#5FD3E8', '#F0532D'];
 const RINGS = 15;
 const FOLD = 12;
 
-type Bulb = { ring: number; angle: number };
-const BULBS: Bulb[] = Array.from({ length: RINGS }, (_, ring) => {
+/** Ring and angle of every bulb, twelve-way symmetric like a San Fernando lantern. */
+const BULBS = new Float32Array(Array.from({ length: RINGS }, (_, ring) => {
   const count = FOLD * Math.max(1, Math.round((ring + 3) / 3));
-  return Array.from({ length: count }, (_, k) => ({ ring, angle: ((k + (ring % 2) / 2) / count) * Math.PI * 2 }));
-}).flat();
+  return Array.from({ length: count }, (_, k) => [ring, ((k + (ring % 2) / 2) / count) * Math.PI * 2]).flat();
+}).flat());
 
-/** Which color step a bulb is on. Each pattern keeps the twelve-way symmetry of a San Fernando lantern. */
-const PATTERNS: ((b: Bulb, t: number) => number)[] = [
-  (b, t) => b.ring - t * 9,
-  (b, t) => Math.cos(b.angle * (FOLD / 2)) * 2.4 + b.ring * 0.7 - t * 6,
-  (b, t) => (b.angle * FOLD) / (Math.PI * 2) + b.ring * 0.5 - t * 5,
-  (b, t) => Math.abs(Math.sin(b.angle * (FOLD / 4))) * 5 - b.ring * 0.6 + t * 6,
-];
+// Drawn by the graphics chip: hundreds of glowing bulbs would be too slow on older phones otherwise.
+const VERTEX = `
+attribute vec2 bulb;
+uniform float t, turn, grown, hole, size;
+// Shared with the other half, which must agree on the precision.
+uniform mediump float glow;
+uniform vec3 inks[6];
+varying vec4 ink;
+void main() {
+  float ring = bulb.x, angle = bulb.y;
+  float share = (ring + 1.0) / ${(RINGS + 0.6).toFixed(1)};
+  // Which color step this bulb is on. Each pattern keeps the symmetry.
+  float v = turn < 0.5 ? ring - t * 9.0
+    : turn < 1.5 ? cos(angle * 6.0) * 2.4 + ring * 0.7 - t * 6.0
+    : turn < 2.5 ? angle * 12.0 / 6.28318 + ring * 0.5 - t * 5.0
+    : abs(sin(angle * 3.0)) * 5.0 - ring * 0.6 + t * 6.0;
+  float bright = 0.35 + 0.65 * abs(sin(fract(v) * 3.14159));
+  ink = vec4(inks[int(mod(floor(v), 6.0))], glow > 0.5 ? bright * 0.5 : bright);
+  bool shown = share <= grown && share >= hole;
+  gl_Position = shown ? vec4(cos(angle) * share * 0.94, -sin(angle) * share * 0.94, 0.0, 1.0) : vec4(9.0, 9.0, 9.0, 1.0);
+  gl_PointSize = size * (0.012 + share * 0.017) * (glow > 0.5 ? 3.6 : 1.0);
+}`;
+const FRAGMENT = `
+precision mediump float;
+uniform mediump float glow;
+varying vec4 ink;
+void main() {
+  float away = length(gl_PointCoord - 0.5) * 2.0;
+  float a = ink.a * (glow > 0.5 ? pow(max(0.0, 1.0 - away), 1.4) : 1.0 - smoothstep(0.86, 1.0, away));
+  // The glow only adds light, so its own opacity is nothing.
+  gl_FragColor = vec4(ink.rgb * a, glow > 0.5 ? 0.0 : a);
+}`;
 
 /**
  * The giant lantern. It runs through every pattern, then clears a disc in the middle
@@ -29,53 +54,57 @@ export function LightShow({ hole, openAt }: { hole: number; openAt: number }) {
 
   useEffect(() => {
     const canvas = ref.current!;
-    const c = canvas.getContext('2d');
-    if (!c) return;
+    const gl = canvas.getContext('webgl', { antialias: false });
+    // Without it the name still shows, on its own bright disc.
+    if (!gl) return;
+    const program = gl.createProgram()!;
+    for (const [kind, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+      const shader = gl.createShader(kind)!;
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Light show:', gl.getProgramInfoLog(program));
+      return;
+    }
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, BULBS, gl.STATIC_DRAW);
+    const bulb = gl.getAttribLocation(program, 'bulb');
+    gl.enableVertexAttribArray(bulb);
+    gl.vertexAttribPointer(bulb, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    const at = (name: string) => gl.getUniformLocation(program, name);
+    const u = { t: at('t'), turn: at('turn'), grown: at('grown'), hole: at('hole'), size: at('size'), glow: at('glow') };
+    gl.uniform3fv(at('inks'), INKS.flatMap((ink) => [1, 3, 5].map((k) => parseInt(ink.slice(k, k + 2), 16) / 255)));
+
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let size = 0;
-    let raf = 0;
     const start = performance.now();
+    let raf = 0;
 
     const draw = (now: number) => {
       const t = still ? 99 : (now - start) / 1000;
       const opened = Math.min(1, Math.max(0, (t - openAt) / 0.6));
-      const R = size / 2;
-      c.clearRect(0, 0, size, size);
       const pace = still ? 0 : opened < 1 ? t : openAt + 0.6 + (t - openAt - 0.6) * 0.3;
-      const step = Math.floor(pace / 0.72);
-      const pattern = PATTERNS[step % PATTERNS.length];
-      const grown = Math.min(1, t / 0.7);
-      for (const b of BULBS) {
-        const share = (b.ring + 1) / (RINGS + 0.6);
-        if (share > grown || share < hole * opened) continue;
-        const v = pattern(b, pace);
-        const at = ((Math.floor(v) % INKS.length) + INKS.length) % INKS.length;
-        const bright = 0.35 + 0.65 * Math.abs(Math.sin((v - Math.floor(v)) * Math.PI));
-        const x = R + Math.cos(b.angle) * share * R * 0.96;
-        const y = R + Math.sin(b.angle) * share * R * 0.96;
-        const r = R * (0.012 + share * 0.017);
-        c.fillStyle = INKS[at];
-        // Glows add up where they overlap, like real light.
-        c.globalCompositeOperation = 'lighter';
-        c.globalAlpha = bright * 0.22;
-        c.beginPath();
-        c.arc(x, y, r * 2.3, 0, 7);
-        c.fill();
-        c.globalCompositeOperation = 'source-over';
-        c.globalAlpha = bright;
-        c.beginPath();
-        c.arc(x, y, r, 0, 7);
-        c.fill();
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(u.t, pace);
+      gl.uniform1f(u.turn, Math.floor(pace / 0.72) % 4);
+      gl.uniform1f(u.grown, Math.min(1, t / 0.7));
+      gl.uniform1f(u.hole, hole * opened);
+      for (const glow of [1, 0]) {
+        gl.uniform1f(u.glow, glow);
+        gl.blendFunc(gl.ONE, glow ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArrays(gl.POINTS, 0, BULBS.length / 2);
       }
-      c.globalAlpha = 1;
       if (!still) raf = requestAnimationFrame(draw);
     };
 
     const fit = () => {
-      const scale = Math.min(devicePixelRatio, 2);
-      size = canvas.clientWidth;
-      canvas.width = canvas.height = size * scale;
-      c.setTransform(scale, 0, 0, scale, 0, 0);
+      canvas.width = canvas.height = canvas.clientWidth * Math.min(devicePixelRatio, 2);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(u.size, canvas.width);
       if (still) draw(0);
     };
     const watch = new ResizeObserver(fit);
