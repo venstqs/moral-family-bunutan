@@ -23,7 +23,7 @@ const shared = globalThis as unknown as { bunutanLocal?: Promise<Rpc> };
 
 async function openLocal(): Promise<Rpc> {
   const { PGlite } = await import('@electric-sql/pglite');
-  const { readFile } = await import('node:fs/promises');
+  const { readdir, readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
   const db = new PGlite(process.env.LOCAL_DB ?? join(process.cwd(), '.local-db'));
   const rpc: Rpc = async (fn, args) => {
@@ -35,7 +35,8 @@ async function openLocal(): Promise<Rpc> {
   const { rows } = await db.query<{ t: string | null }>("select to_regclass('public.bunutan_event')::text as t");
   if (!rows[0].t) {
     await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
-    await db.exec(await readFile(join(process.cwd(), 'supabase/migrations/0001_bunutan.sql'), 'utf8'));
+    const dir = join(process.cwd(), 'supabase/migrations');
+    for (const file of (await readdir(dir)).sort()) await db.exec(await readFile(join(dir, file), 'utf8'));
     const { sampleFamily, sampleEvent } = await import('./sample');
     await rpc('bunutan_add_people', { p: sampleFamily });
     await rpc('bunutan_save_event', { p: sampleEvent });

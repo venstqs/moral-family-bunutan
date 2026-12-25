@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { after } from 'node:test';
 
-const migration = readFileSync(new URL('../supabase/migrations/0001_bunutan.sql', import.meta.url), 'utf8');
+const folder = new URL('../supabase/migrations/', import.meta.url);
+const migration = readdirSync(folder).sort().map((file) => readFileSync(new URL(file, folder), 'utf8')).join('\n');
 
 let shared;
 after(() => shared?.close());

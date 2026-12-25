@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { saveWishlist, signOut } from '@/app/actions';
 import type { Board, EventInfo, Me } from '@/lib/types';
@@ -130,7 +131,10 @@ export function Bunutan({ initialBoard, initialMe }: { initialBoard: Board; init
           </section>
         )}
         <LuckTray found={found} again={() => { setFound([]); saveFruits([]); }} />
-        <SoundSwitch />
+        <div className="foot">
+          <SoundSwitch />
+          <Link className="link" href="/admin">Organizer</Link>
+        </div>
       </div>
 
       {dialog && (

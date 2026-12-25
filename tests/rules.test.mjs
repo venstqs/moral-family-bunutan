@@ -68,6 +68,29 @@ test('guesses run out', async () => {
   assert.equal(await t(), true);
 });
 
+test('the dashboard keeps who got whom hidden until asked', async () => {
+  const { call } = await setup([2, 2]);
+  const all = await people(call);
+  await call('bunutan_set_open', { p_open: true });
+  await call('bunutan_save_wishlist', { p_member: all[1].id, p_text: 'Socks' });
+  const got = await call('bunutan_draw', { p_giver: all[0].id, p_ticket: 3 });
+
+  const hidden = await call('bunutan_dashboard', { p_names: false });
+  assert.equal(Object.keys(hidden).length, 4);
+  assert.equal(hidden[all[0].id].ticket, 3);
+  assert.ok(Date.parse(hidden[all[0].id].pulledAt) > 0);
+  assert.equal(hidden[all[1].id].pulledAt, null);
+  assert.equal(hidden[all[1].id].hasWishlist, true);
+  // Nothing about the person who was picked may differ from someone who was not.
+  const receiver = all.find((p) => p.name === got.bunot.name);
+  const other = all.find((p) => p.cluster === receiver.cluster && p.id !== receiver.id);
+  assert.deepEqual(hidden[receiver.id], hidden[other.id]);
+  assert.ok(Object.values(hidden).every((p) => p.givesTo === null));
+
+  const shown = await call('bunutan_dashboard', { p_names: true });
+  assert.equal(shown[all[0].id].givesTo, receiver.id);
+});
+
 test('Supabase public roles cannot read tables or run functions', async () => {
   const { db } = await setup([1, 1]);
   for (const role of ['anon', 'authenticated']) {
@@ -75,5 +98,6 @@ test('Supabase public roles cannot read tables or run functions', async () => {
     await assert.rejects(db.query('select * from public.bunutan_draws'), /permission denied/);
     await assert.rejects(db.query('select public.bunutan_pairs()'), /permission denied/);
     await assert.rejects(db.query('select public.bunutan_board()'), /permission denied/);
+    await assert.rejects(db.query('select public.bunutan_dashboard(true)'), /permission denied/);
   }
 });

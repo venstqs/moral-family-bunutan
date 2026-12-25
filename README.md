@@ -45,7 +45,13 @@ Want to see your name again? Tap **Pick my name** and enter your PIN. A whole ho
 
 ## For the organizer
 
-Go to `/admin` and enter the organizer code. There you can add people, set the date, place and budget, open or close the draw, and reset a forgotten PIN.
+Go to `/admin` (there is an **Organizer** link at the bottom of the page) and enter the organizer code.
+
+![The organizer dashboard, with 11 of 24 parols lit and a list of who has pulled](docs/dashboard.png)
+
+- **Dashboard** updates by itself. It shows who has pulled, when, which parol, and who wrote a wishlist. Who got whom stays hidden until you ask, for everyone or for one person. You can also copy a reminder for those who have not pulled.
+- **Family** is for adding people, fixing names, and resetting a forgotten PIN.
+- **Event** is for the date, place and budget, and for opening, closing or resetting the draw.
 
 No cluster can have more people than all the others combined. The draw will not open until that is true.
 
@@ -62,6 +68,6 @@ This runs without any keys, on a small local database with sample names. Family 
 
 `npm test` plays 225 full draws and checks every rule. The rules themselves are in [`supabase/migrations/0001_bunutan.sql`](supabase/migrations/0001_bunutan.sql).
 
-To host your own copy, run that SQL file once in a new Supabase project, then set the variables in [`.env.example`](.env.example) on Vercel.
+To host your own copy, run the SQL files in [`supabase/migrations`](supabase/migrations) in order in a new Supabase project, then set the variables in [`.env.example`](.env.example) on Vercel.
 
 Never commit real names, codes or keys. This repo is public.

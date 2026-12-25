@@ -2,20 +2,71 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import {
-  addPeople, getPairs, leaveAdmin, remove, rename, resetDraw, resetPin, saveEvent, setOpen,
+  addPeople, leaveAdmin, peekAt, remove, rename, resetDraw, resetPin, saveEvent, setOpen,
 } from '@/app/admin/actions';
 import { parseFamily } from '@/lib/parse';
-import type { Board, Pair, Result } from '@/lib/types';
+import type { Board, DashboardData, Result } from '@/lib/types';
+import { Dashboard } from './Dashboard';
 
-export function Admin({ initial }: { initial: Board }) {
+const REFRESH_MS = 6000;
+const TABS = ['Dashboard', 'Family', 'Event'] as const;
+
+export function Admin({ initial }: { initial: DashboardData }) {
   const router = useRouter();
-  const [board, setBoard] = useState(initial);
+  const [board, setBoard] = useState(initial.board);
+  const [people, setPeople] = useState(initial.people);
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Dashboard');
+  const [names, setNames] = useState(false);
+  const [peeked, setPeeked] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [text, setText] = useState('');
-  const [pairs, setPairs] = useState<Pair[] | null>(null);
   const [busy, start] = useTransition();
+
+  // Keeps the page live, so pulls show up by themselves.
+  // Only the newest request counts: a late reply must not bring hidden names back.
+  const newest = useRef(0);
+  const load = useCallback(async (withNames: boolean) => {
+    const mine = ++newest.current;
+    try {
+      const r = await fetch(`/api/admin${withNames ? '?names=1' : ''}`, { cache: 'no-store' });
+      if (r.status === 401) return router.refresh();
+      if (!r.ok) return;
+      const fresh = await r.json() as DashboardData;
+      if (mine !== newest.current) return;
+      setBoard(fresh.board);
+      setPeople(fresh.people);
+    } catch { /* Offline for a moment: try again next time. */ }
+  }, [router]);
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') void load(names); };
+    const timer = setInterval(tick, REFRESH_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [load, names]);
+
+  // Good news clears itself. Problems stay until dismissed.
+  useEffect(() => {
+    if (!message?.ok) return;
+    const timer = setTimeout(() => setMessage(null), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  function showNames(on: boolean) {
+    setNames(on);
+    setPeeked({});
+    newest.current++;
+    // Drop them from the page at once when hiding.
+    if (!on) setPeople((old) => Object.fromEntries(Object.entries(old).map(([id, p]) => [id, { ...p, givesTo: null }])));
+    start(() => load(on));
+  }
+
+  const peek = (id: string) => start(async () => {
+    const r = await peekAt(id);
+    if (r.ok) setPeeked((old) => ({ ...old, [id]: r.data }));
+    else setMessage({ ok: false, text: r.error });
+  });
 
   const act = (work: () => Promise<Result<Board>>, done: string, then?: () => void) => start(async () => {
     const r = await work();
@@ -23,32 +74,23 @@ export function Admin({ initial }: { initial: Board }) {
       setBoard(r.data);
       setMessage({ ok: true, text: done });
       then?.();
+      await load(names);
     } else {
       setMessage({ ok: false, text: r.error });
       if (r.code === 'no_admin') router.refresh();
     }
   });
 
-  const people = board.clusters.flatMap((c) => c.members);
+  const members = board.clusters.flatMap((c) => c.members);
   const pulled = board.tickets.length;
-  const tooBig = board.clusters.find((c) => c.members.length * 2 > people.length);
+  const tooBig = board.clusters.find((c) => c.members.length * 2 > members.length);
   const preview = useMemo(() => parseFamily(text), [text]);
   const previewCount = preview.reduce((n, c) => n + c.members.length, 0);
   const open = board.event.is_open;
 
   let advice = '';
   if (!pulled && tooBig) advice = `${tooBig.name} has more people than all the other clusters combined, so the draw cannot work yet.`;
-  else if (!open && people.length > 1) advice = 'Open it when the family list is complete.';
-
-  function togglePairs() {
-    if (pairs) return setPairs(null);
-    if (!confirm('Show every pair, including your own?')) return;
-    start(async () => {
-      const r = await getPairs();
-      if (r.ok) setPairs(r.data);
-      else setMessage({ ok: false, text: r.error });
-    });
-  }
+  else if (!open && members.length > 1) advice = 'Open it when the family list is complete.';
 
   return (
     <main className="admin">
@@ -60,18 +102,28 @@ export function Admin({ initial }: { initial: Board }) {
         </nav>
       </header>
 
+      <div className="tabs" role="group" aria-label="Organizer pages">
+        {TABS.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
+      </div>
+
+      <div className="tab" hidden={tab !== 'Dashboard'}>
+      <Dashboard board={board} people={people} names={names} setNames={showNames} peeked={peeked} peek={peek} busy={busy}
+        say={(ok, t) => setMessage({ ok, text: t })} />
+      </div>
+
+      <div className="tab" hidden={tab !== 'Event'}>
       <section className="admin-draw">
         <h2>{open ? 'The draw is open' : 'The draw is closed'}</h2>
-        <p>{pulled} of {people.length} have pulled. {advice}</p>
+        {advice && <p>{advice}</p>}
         <div className="row">
-          <button className="btn" disabled={busy || (!open && (people.length < 2 || !board.feasible))}
+          <button className="btn" disabled={busy || (!open && (members.length < 2 || !board.feasible))}
             onClick={() => act(() => setOpen(!open), open ? 'Draw closed' : 'Draw opened')}>
             {open ? 'Close the draw' : 'Open the draw'}
           </button>
           {pulled > 0 && (
             <button className="btn danger" disabled={busy} onClick={() => {
               if (confirm(`Erase all ${pulled} pulls and close the draw? Everyone will need to pull again.`)) {
-                act(resetDraw, 'Draw reset', () => setPairs(null));
+                act(resetDraw, 'Draw reset', () => { setNames(false); setPeeked({}); });
               }
             }}>Reset the draw</button>
           )}
@@ -94,7 +146,9 @@ export function Admin({ initial }: { initial: Board }) {
           <button className="btn" disabled={busy}>Save details</button>
         </form>
       </section>
+      </div>
 
+      <div className="tab" hidden={tab !== 'Family'}>
       <section>
         <h2>Add family</h2>
         <form onSubmit={(e) => {
@@ -157,27 +211,7 @@ export function Admin({ initial }: { initial: Board }) {
           ))}
         </div>
       </section>
-
-      {pulled > 0 && (
-        <section>
-          <h2>Who has whom</h2>
-          <p>For emergencies. If you are joining the exchange, this will spoil it for you too.</p>
-          <button className="btn quiet" disabled={busy} onClick={togglePairs}>{pairs ? 'Hide pairs' : 'Show pairs'}</button>
-          {pairs && (
-            <table>
-              <thead><tr><th>Giver</th><th>Gives to</th></tr></thead>
-              <tbody>
-                {pairs.map((p) => (
-                  <tr key={`${p.giverCluster}/${p.giver}`}>
-                    <td>{p.giver} <small>{p.giverCluster}</small></td>
-                    <td>{p.receiver} <small>{p.receiverCluster}</small></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-      )}
+      </div>
 
       <p className={message ? `toast ${message.ok ? '' : 'bad'}` : 'toast empty'} role="status">
         {message?.text}

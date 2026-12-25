@@ -4,7 +4,7 @@ import { rpc } from '@/lib/db';
 import { AppError, run } from '@/lib/errors';
 import { parseFamily } from '@/lib/parse';
 import { enter, leave, requireIn } from '@/lib/session';
-import type { Board, Pair, Result } from '@/lib/types';
+import type { Board, Me, Result } from '@/lib/types';
 
 /** Checks the organizer code, makes the change, and returns the fresh board. */
 const change = (fn: () => Promise<unknown>): Promise<Result<Board>> =>
@@ -74,9 +74,12 @@ export async function resetDraw() {
   return change(() => rpc('bunutan_reset_draw'));
 }
 
-export async function getPairs() {
+/** Who one person gives to, so the organizer can help without seeing every pair. */
+export async function peekAt(id: string) {
   return run(async () => {
     await requireIn('admin');
-    return rpc<Pair[]>('bunutan_pairs');
+    const person = await rpc<Me | null>('bunutan_me', { p_member: id });
+    if (!person?.bunot) throw new AppError('no_member');
+    return `${person.bunot.name}, ${person.bunot.cluster}`;
   });
 }
