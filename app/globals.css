@@ -530,6 +530,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .people li { display: grid; grid-template-columns: 1fr auto; gap: .125rem .75rem; padding: .75rem 1rem; }
 .people .state, .people .secret { grid-column: 1 / -1; }
 .people .wishes { grid-row: 1; grid-column: 2; }
+.people .wish-text { grid-column: 1 / -1; margin-top: .375rem; padding: .5rem .75rem; border-radius: 8px; background: #FFF1C9; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
 .people li + li { border-top: 1px solid #CFE3DC; }
 .people li:not(.pulled) { background: #F4FAF8; }
 .people small { display: block; margin: 0; }
@@ -562,7 +563,7 @@ textarea { resize: vertical; line-height: 1.45; }
 @media (min-width: 48rem) {
   .progress ol { grid-template-columns: repeat(13, 1fr); }
   .people li { grid-template-columns: 9.5rem 13.5rem 9.5rem 1fr; align-items: center; }
-  .people li > * { grid-row: 1; }
+  .people li > span { grid-row: 1; }
   .people .state { grid-column: 2; }
   .people .wishes { grid-column: 3; }
   .people .secret { grid-column: 4; }

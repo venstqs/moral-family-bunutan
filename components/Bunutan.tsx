@@ -214,7 +214,7 @@ function Mine({ me, setMe, showBunot }: { me: Me; setMe: (m: Me | null) => void;
       )}
       <form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <label htmlFor="wish">Your wishlist</label>
-        <p className="hint" id="wish-hint">Only the person who pulls your name can read this. Sizes and colors help.</p>
+        <p className="hint" id="wish-hint">Only the person who pulls your name and the organizer can read this. Sizes and colors help.</p>
         <textarea id="wish" ref={box} key={me.id} defaultValue={me.wishlist} maxLength={500} rows={4}
           aria-describedby="wish-hint" onChange={() => setStatus('')} />
         <div className="row">

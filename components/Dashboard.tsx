@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Board, People } from '@/lib/types';
 import { ParolArt } from './ParolArt';
 
-type View = 'all' | 'latest' | 'waiting';
+type View = 'all' | 'latest' | 'waiting' | 'wishes';
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', {
   month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila',
@@ -25,7 +25,7 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
   const pickedBy = new Map(everyone.filter((p) => p.givesTo).map((p) => [p.givesTo!, p]));
   const pulled = everyone.filter((p) => p.pulledAt).sort((a, b) => Date.parse(b.pulledAt!) - Date.parse(a.pulledAt!));
   const waiting = everyone.filter((p) => !p.pulledAt);
-  const wishes = everyone.filter((p) => p.hasWishlist).length;
+  const wishers = everyone.filter((p) => p.wishlist);
   const byTicket = new Map(pulled.map((p) => [p.ticket, p]));
   const parols = Math.max(everyone.length, ...board.tickets);
 
@@ -57,13 +57,14 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
           </svg>
           <span>{p.pulledAt ? <>Pulled parol {p.ticket}<small>{when(p.pulledAt)}</small></> : p.hasPin ? 'Has a PIN, not pulled yet' : 'Not started'}</span>
         </span>
-        <span className="wishes">{p.hasWishlist ? 'Wishlist written' : 'No wishlist yet'}</span>
+        <span className="wishes">{p.wishlist ? 'Wishlist written' : 'No wishlist yet'}</span>
         <span className="secret">
           {p.pulledAt && (seen
             ? <span>Gives to <b>{seen}</b></span>
             : <button className="link" disabled={busy} onClick={() => peek(p.id)} aria-label={`Show who ${p.name} gives to`}>Show who they got</button>)}
           {names && <span>{giver ? <>Picked by <b>{giver.name}</b></> : 'Not picked yet'}</span>}
         </span>
+        {p.wishlist && <p className="wish-text"><b>Wants:</b> {p.wishlist}</p>}
       </li>
     );
   };
@@ -81,7 +82,7 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
         </ol>
         <p>
           {pulled[0] ? `Latest: ${pulled[0].name}, ${when(pulled[0].pulledAt!)}. ` : 'Nobody has pulled yet. '}
-          {wishes} of {everyone.length} wrote a wishlist.
+          {wishers.length} of {everyone.length} wrote a wishlist.
         </p>
         {waiting.length > 0 && board.event.is_open && (
           <button className="btn" onClick={remind}>Copy a reminder for {waiting.length === 1 ? waiting[0].name : `the ${waiting.length} left`}</button>
@@ -100,7 +101,7 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
             : 'Hidden for now, so you do not spoil your own surprise. You can also open one person at a time.'}
         </p>
         <div className="views" role="group" aria-label="Show">
-          {([['all', 'By cluster'], ['latest', 'Latest pulls'], ['waiting', `Not yet pulled (${waiting.length})`]] as const).map(([v, label]) => (
+          {([['all', 'By cluster'], ['latest', 'Latest pulls'], ['waiting', `Not yet pulled (${waiting.length})`], ['wishes', `Wishlists (${wishers.length})`]] as const).map(([v, label]) => (
             <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
           ))}
         </div>
@@ -120,6 +121,9 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
         {view === 'waiting' && (waiting.length
           ? <div className="people"><ul>{waiting.map((p) => row(p, true))}</ul></div>
           : <p>Everyone has pulled!</p>)}
+        {view === 'wishes' && (wishers.length
+          ? <div className="people"><ul>{wishers.map((p) => row(p, true))}</ul></div>
+          : <p>Nobody has written a wishlist yet.</p>)}
       </section>
     </>
   );

@@ -80,7 +80,10 @@ test('the dashboard keeps who got whom hidden until asked', async () => {
   assert.equal(hidden[all[0].id].ticket, 3);
   assert.ok(Date.parse(hidden[all[0].id].pulledAt) > 0);
   assert.equal(hidden[all[1].id].pulledAt, null);
-  assert.equal(hidden[all[1].id].hasWishlist, true);
+  assert.equal(hidden[all[1].id].wishlist, 'Socks');
+  assert.equal(hidden[all[0].id].wishlist, '');
+  // The family page's own data must not carry wishlists.
+  assert.ok(!JSON.stringify(await call('bunutan_board')).includes('Socks'));
   // Nothing about the person who was picked may differ from someone who was not.
   const receiver = all.find((p) => p.name === got.bunot.name);
   const other = all.find((p) => p.cluster === receiver.cluster && p.id !== receiver.id);

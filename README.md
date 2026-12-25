@@ -49,7 +49,7 @@ Go to `/admin` (there is an **Organizer** link at the bottom of the page) and en
 
 ![The organizer dashboard, with 11 of 24 parols lit and a list of who has pulled](docs/dashboard.png)
 
-- **Dashboard** updates by itself. It shows who has pulled, when, which parol, and who wrote a wishlist. Who got whom stays hidden until you ask, for everyone or for one person. You can also copy a reminder for those who have not pulled.
+- **Dashboard** updates by itself. It shows who has pulled, when, which parol, and what everyone wrote on their wishlist. Who got whom stays hidden until you ask, for everyone or for one person. You can also copy a reminder for those who have not pulled.
 - **Family** is for adding people, fixing names, and resetting a forgotten PIN.
 - **Event** is for the date, place and budget, and for opening, closing or resetting the draw.
 
