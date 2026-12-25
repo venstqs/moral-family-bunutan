@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { freshDb, family, people } from './helpers.mjs';
+
+const setup = async (sizes, open = true) => {
+  const ctx = await freshDb();
+  await ctx.call('bunutan_add_people', { p: JSON.stringify(family(sizes)) });
+  if (open) await ctx.call('bunutan_set_open', { p_open: true });
+  return { ...ctx, all: await people(ctx.call) };
+};
+
+test('nobody can pull before the draw opens', async () => {
+  const { call, all } = await setup([2, 2], false);
+  await assert.rejects(call('bunutan_draw', { p_giver: all[0].id, p_ticket: 1 }), /bunutan:closed/);
+});
+
+test('pulling twice returns the same name; a used tab is refused', async () => {
+  const { call, all } = await setup([2, 2]);
+  const a = await call('bunutan_draw', { p_giver: all[0].id, p_ticket: 3 });
+  const b = await call('bunutan_draw', { p_giver: all[0].id, p_ticket: 4 });
+  assert.deepEqual(a, b);
+  await assert.rejects(call('bunutan_draw', { p_giver: all[1].id, p_ticket: 3 }), /bunutan:ticket_taken/);
+  await assert.rejects(call('bunutan_draw', { p_giver: all[1].id, p_ticket: 5 }), /bunutan:bad_ticket/);
+});
+
+test('a cluster bigger than the rest of the family cannot open', async () => {
+  const { call } = await setup([4, 2, 1], false);
+  await assert.rejects(call('bunutan_set_open', { p_open: true }), /bunutan:cannot_open/);
+});
+
+test('late changes are allowed only if the draw can still finish', async () => {
+  const { call, all } = await setup([2, 2]);
+  await assert.rejects(call('bunutan_add_people', { p: JSON.stringify([{ name: 'C0', members: ['extra'] }]) }), /would_break_draw/);
+  assert.equal((await people(call)).length, 4, 'refused change was undone');
+  await call('bunutan_add_people', { p: JSON.stringify([{ name: 'New', members: ['late'] }]) });
+  await call('bunutan_draw', { p_giver: all[0].id, p_ticket: 1 });
+  await assert.rejects(call('bunutan_remove', { p_kind: 'member', p_id: all[0].id }), /in_draw/);
+});
+
+test('the board does not leak who got whom', async () => {
+  const { call, all } = await setup([2, 2]);
+  await call('bunutan_draw', { p_giver: all[0].id, p_ticket: 2 });
+  const board = await call('bunutan_board');
+  assert.deepEqual(board.tickets, [2]);
+  assert.doesNotMatch(JSON.stringify(board), /receiver|bunot"|wishlist|pin_hash|pinHash/);
+});
+
+test('a PIN can be claimed once, until the organizer resets it', async () => {
+  const { call, all } = await setup([1, 1]);
+  const id = all[0].id;
+  assert.equal(await call('bunutan_claim', { p_member: id, p_hash: 'x' }), true);
+  assert.equal(await call('bunutan_claim', { p_member: id, p_hash: 'y' }), false);
+  await call('bunutan_reset_pin', { p_member: id });
+  assert.equal(await call('bunutan_claim', { p_member: id, p_hash: 'y' }), true);
+});
+
+test('names keep the order they were typed in', async () => {
+  const { call } = await freshDb();
+  await call('bunutan_add_people', { p: JSON.stringify([{ name: 'Z', members: ['Zeny', 'Boyet', 'Mina', 'Ana'] }, { name: 'B', members: ['Lito'] }]) });
+  assert.deepEqual((await people(call)).map((p) => p.name), ['Zeny', 'Boyet', 'Mina', 'Ana', 'Lito']);
+});
+
+test('guesses run out', async () => {
+  const { call } = await freshDb();
+  const t = () => call('bunutan_take_attempt', { p_key: 'k', p_max: 2, p_minutes: 5 });
+  assert.deepEqual([await t(), await t(), await t()], [true, true, false]);
+  await call('bunutan_clear_attempts', { p_key: 'k' });
+  assert.equal(await t(), true);
+});
+
+test('Supabase public roles cannot read tables or run functions', async () => {
+  const { db } = await setup([1, 1]);
+  for (const role of ['anon', 'authenticated']) {
+    await db.exec(`reset role; set role ${role};`);
+    await assert.rejects(db.query('select * from public.bunutan_draws'), /permission denied/);
+    await assert.rejects(db.query('select public.bunutan_pairs()'), /permission denied/);
+    await assert.rejects(db.query('select public.bunutan_board()'), /permission denied/);
+  }
+});
