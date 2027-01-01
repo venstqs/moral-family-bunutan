@@ -19,3 +19,9 @@ export function nextParty(date: string, now: number) {
   for (let y = year + 1; seasonOver(next, now); y++) next = new Date(Date.UTC(y, month - 1, day)).toISOString().slice(0, 10);
   return next;
 }
+
+/** Counts part of a day as a whole one, so the last day says 1 and not 0. */
+export const daysLeft = (date: string, now: number) => Math.max(0, Math.ceil((bigMoment(date) - now) / DAY));
+
+/** What month it is in Manila, from 0 for January. */
+export const manilaMonth = (now: number) => new Date(now + 8 * 36e5).getUTCMonth();
