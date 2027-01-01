@@ -42,6 +42,8 @@ Five wrong tries lock that name for 15 minutes. The organizer can reset a forgot
 - A jeepney drives by with the name of whoever just pulled.
 - The sky gets warmer with every pull, and there are fireworks when everyone is done.
 
+If your device is set to reduce motion, the fireworks stay off.
+
 ## What keeps it fair
 
 - You never get someone from your own cluster.
