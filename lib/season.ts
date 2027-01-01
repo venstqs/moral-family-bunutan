@@ -10,3 +10,12 @@ export const bigMoment = (date: string) => Date.parse(`${date}T00:00:00+08:00`) 
 /** The site closes a full day after the party's day, so New Year greetings get January 1. */
 export const seasonOver = (date: string | null, now: number) =>
   !!date && now >= Date.parse(`${date}T00:00:00+08:00`) + 2 * DAY;
+
+/** The same day in the next year that is still to come. */
+export function nextParty(date: string, now: number) {
+  const [year, month, day] = date.split('-').map(Number);
+  let next = date;
+  // February 29 becomes March 1 in most years.
+  for (let y = year + 1; seasonOver(next, now); y++) next = new Date(Date.UTC(y, month - 1, day)).toISOString().slice(0, 10);
+  return next;
+}
