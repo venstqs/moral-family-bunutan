@@ -24,6 +24,10 @@ The names and address in these pictures are made up.
 
 Want to see your name again? Tap **Pick my name** and enter your PIN. A whole household can share one phone.
 
+## About the PIN
+
+You make your own PIN the first time you pick your name. It keeps others from seeing who you got.
+
 ## What makes it fun
 
 - The parols swing and chime when you swipe across them.
