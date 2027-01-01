@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { bigMoment, isNewYear } from '@/lib/season';
 
 const DAY = 864e5;
 
@@ -9,8 +10,8 @@ const DAY = 864e5;
  * because that is the moment everyone is waiting for. Times are Manila time.
  */
 export function Countdown({ date, onZero }: { date: string; onZero: () => void }) {
-  const newYear = date.endsWith('-12-31');
-  const target = Date.parse(`${date}T00:00:00+08:00`) + (newYear ? DAY : 0);
+  const newYear = isNewYear(date);
+  const target = bigMoment(date);
   // Empty on the server, whose clock is not this phone's clock.
   const [left, setLeft] = useState<number | null>(null);
 
