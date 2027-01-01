@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "description": "A family exchange gift draw set on a street of parols",
+  "homepage": "https://moral-family-bunutan.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/venstqs/moral-family-bunutan.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
