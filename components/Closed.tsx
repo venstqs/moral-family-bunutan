@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { bigMoment, daysLeft, isNewYear, manilaMonth } from '@/lib/season';
+import { FxLayer, type Fx } from './Fx';
 import { ParolArt } from './ParolArt';
 import { Sky } from './Scene';
-import { chime } from './sound';
+import { chime, firework } from './sound';
 import { SoundSwitch } from './SoundSwitch';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -14,6 +15,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function Closed({ date, serverNow, pulled }: { date: string; serverNow: number; pulled: number }) {
   // The server's clock first, so the first paint matches. This phone's clock after that.
   const [now, setNow] = useState(serverNow);
+  const fx = useRef<Fx>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
@@ -26,8 +28,21 @@ export function Closed({ date, serverNow, pulled }: { date: string; serverNow: n
   const month = manilaMonth(now);
   const day = new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
+  // The day itself: the sky goes off by itself.
+  useEffect(() => {
+    if (!here) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') fx.current?.rocket(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.1 + Math.random() * 0.45));
+    }, 900);
+    return () => clearInterval(timer);
+  }, [here]);
+
   return (
-    <main className="gate closed">
+    <main className="gate closed" onClick={(e) => {
+      if ((e.target as Element).closest('a, button')) return;
+      firework();
+      fx.current?.rocket(e.clientX, e.clientY);
+    }}>
       <Sky />
       <h1>{here ? (isNewYear(date) ? 'Manigong Bagong Taon!' : 'Today is the day!') : 'See you next year!'}</h1>
       <div className="prize lit day-parol">
@@ -51,6 +66,7 @@ export function Closed({ date, serverNow, pulled }: { date: string; serverNow: n
         <SoundSwitch />
         <Link className="link" href="/admin">Organizer</Link>
       </div>
+      <FxLayer fx={fx} />
     </main>
   );
 }
