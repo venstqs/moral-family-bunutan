@@ -28,6 +28,8 @@ Want to see your name again? Tap **Pick my name** and enter your PIN. A whole ho
 
 You make your own PIN the first time you pick your name. It keeps others from seeing who you got.
 
+Five wrong tries lock that name for 15 minutes. The organizer can reset a forgotten PIN, and your pull stays the same.
+
 ## What makes it fun
 
 - The parols swing and chime when you swipe across them.
