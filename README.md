@@ -64,6 +64,14 @@ Go to `/admin` (there is an **Organizer** link at the bottom of the page) and en
 
 No cluster can have more people than all the others combined. The draw will not open until that is true.
 
+## Between parties
+
+![A giant parol that says 364 days to go, above twelve small parols, one for each month](docs/closed.png)
+
+A full day after the party, the site closes by itself and counts down to the same date next year. One parol lights up each month. The organizer can still open the dashboard.
+
+To open it again, go to **Event**, reset the draw, set the new date, then open the draw.
+
 ## For developers
 
 Built with Next.js on Vercel and a Supabase database. You need Node.js 22 or newer.
