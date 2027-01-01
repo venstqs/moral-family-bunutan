@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { seasonOver } from '@/lib/season';
 import type { Board, People } from '@/lib/types';
 import { ParolArt } from './ParolArt';
 
@@ -27,6 +28,7 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
   const waiting = everyone.filter((p) => !p.pulledAt);
   const wishers = everyone.filter((p) => p.wishlist);
   const byTicket = new Map(pulled.map((p) => [p.ticket, p]));
+  const closed = seasonOver(board.event.event_date, Date.now());
   const parols = Math.max(everyone.length, ...board.tickets);
 
   if (!everyone.length) return <section><p>Nobody is on the family list yet. Add them under Family.</p></section>;
@@ -72,7 +74,8 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
   return (
     <>
       <section className="progress">
-        {!board.event.is_open && <p><b>The draw is closed.</b> Nobody can pull until you open it under Event.</p>}
+        {closed && <p><b>The site is closed until the next party.</b> The family sees a countdown. To open it again, go to Event, reset the draw, set the new date, then open the draw.</p>}
+        {!closed && !board.event.is_open && <p><b>The draw is closed.</b> Nobody can pull until you open it under Event.</p>}
         <p className="figure"><strong>{pulled.length}</strong> of {everyone.length} have pulled</p>
         <ol aria-hidden>
           {Array.from({ length: parols }, (_, i) => {
@@ -84,7 +87,7 @@ export function Dashboard({ board, people, names, setNames, peeked, peek, busy, 
           {pulled[0] ? `Latest: ${pulled[0].name}, ${when(pulled[0].pulledAt!)}. ` : 'Nobody has pulled yet. '}
           {wishers.length} of {everyone.length} wrote a wishlist.
         </p>
-        {waiting.length > 0 && board.event.is_open && (
+        {waiting.length > 0 && board.event.is_open && !closed && (
           <button className="btn" onClick={remind}>Copy a reminder for {waiting.length === 1 ? waiting[0].name : `the ${waiting.length} left`}</button>
         )}
       </section>
