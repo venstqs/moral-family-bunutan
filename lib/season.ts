@@ -6,3 +6,7 @@ const DAY = 864e5;
  */
 export const isNewYear = (date: string) => date.endsWith('-12-31');
 export const bigMoment = (date: string) => Date.parse(`${date}T00:00:00+08:00`) + (isNewYear(date) ? DAY : 0);
+
+/** The site closes a full day after the party's day, so New Year greetings get January 1. */
+export const seasonOver = (date: string | null, now: number) =>
+  !!date && now >= Date.parse(`${date}T00:00:00+08:00`) + 2 * DAY;
