@@ -64,7 +64,7 @@ No cluster can have more people than all the others combined. The draw will not 
 
 ## For developers
 
-Built with Next.js on Vercel and a Supabase database.
+Built with Next.js on Vercel and a Supabase database. You need Node.js 22 or newer.
 
 ```
 npm install
