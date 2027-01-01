@@ -73,7 +73,7 @@ npm run dev
 
 This runs without any keys, on a small local database with sample names. Family code `moral`, organizer code `organizer`. These only work on your computer.
 
-The sample database is saved in `.local-db`. Delete that folder to start over.
+The sample database is saved in `.local-db`. Delete that folder to start over, or set `LOCAL_DB=memory://` for one that is gone when you stop the server.
 
 `npm run typecheck` checks the types, and `npm run build` makes the production build.
 
