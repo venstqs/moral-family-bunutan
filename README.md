@@ -77,6 +77,14 @@ This runs without any keys, on a small local database with sample names. Family 
 
 `npm test` plays 225 full draws and checks every rule. The rules themselves are in [`supabase/migrations/0001_bunutan.sql`](supabase/migrations/0001_bunutan.sql).
 
+| Folder | What is in it |
+| --- | --- |
+| `app` | Pages, server actions and API routes |
+| `components` | The street, the parols, the light show and the dashboard |
+| `lib` | Database access, sessions and shared types |
+| `supabase/migrations` | Tables and the rules of the draw |
+| `tests` | Full draws and rule checks |
+
 To host your own copy, run the SQL files in [`supabase/migrations`](supabase/migrations) in order in a new Supabase project, then set the variables in [`.env.example`](.env.example) on Vercel.
 
 Never commit real names, codes or keys. This repo is public.
