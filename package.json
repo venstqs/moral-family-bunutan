@@ -2,6 +2,7 @@
   "name": "moral-family-bunutan",
   "version": "0.1.0",
   "private": true,
+  "description": "A family exchange gift draw set on a street of parols",
   "type": "module",
   "engines": {
     "node": ">=22"
