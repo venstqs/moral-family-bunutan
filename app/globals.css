@@ -483,6 +483,23 @@ textarea { resize: vertical; line-height: 1.45; }
 .gate-form input { text-align: center; }
 .gate-form .btn { margin-top: .5rem; }
 
+/* ---- Between parties ---- */
+.closed { gap: .875rem; padding-block: 2rem 1.5rem; }
+/* The big parol stands in for the moon, and the hills run down to the bottom. */
+.closed .moon { display: none; }
+.closed .sky svg { bottom: 0; }
+.closed h1 { position: relative; z-index: 1; font-size: clamp(2.5rem, 11vw, 4.75rem); }
+.closed .day-parol { width: min(19rem, 76vw); height: auto; aspect-ratio: 1 / 1.28; margin-top: 1rem; }
+.face { position: absolute; top: 39.1%; left: 50%; translate: -50% -50%; display: grid; place-content: center; width: 64%; aspect-ratio: 1; border: 6px solid var(--mangga); border-radius: 50%; background: var(--capiz); color: var(--anino); font-weight: 700; line-height: 1.2; }
+.face b { display: block; font: 400 clamp(3.5rem, 18vw, 4.75rem)/1 var(--font-display), serif; color: var(--pula); }
+.closed > p { max-width: 34ch; line-height: 1.35; text-wrap: balance; }
+.closed .until { font-size: 1.25rem; font-weight: 700; }
+.months { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; width: min(40rem, 100%); margin-top: .5rem; padding: .875rem .75rem; border-radius: 18px; background: #021722E6; }
+.months button { width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font-size: 1rem; font-weight: 700; }
+.months .art { width: 100%; max-width: 3.25rem; height: auto; aspect-ratio: 1 / 1.28; margin: 0 auto; }
+.months button:not(.lit) .art { opacity: .35; filter: grayscale(.7); }
+.months .lit .art { filter: drop-shadow(0 0 6px #FFC83D); }
+
 /* ---- Organizer ---- */
 .admin { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; display: grid; gap: 1.5rem; }
 .tab { display: grid; gap: 2.25rem; }
@@ -561,6 +578,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .toast.empty { padding: 0; }
 
 @media (min-width: 48rem) {
+  .months { grid-template-columns: repeat(12, 1fr); }
   .progress ol { grid-template-columns: repeat(13, 1fr); }
   .people li { grid-template-columns: 9.5rem 13.5rem 9.5rem 1fr; align-items: center; }
   .people li > span { grid-row: 1; }
