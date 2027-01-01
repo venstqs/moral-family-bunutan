@@ -47,7 +47,8 @@ Five wrong tries lock that name for 15 minutes. The organizer can reset a forgot
 - You never get someone from your own cluster.
 - The name is picked at random when you light the parol. The number you choose makes no difference.
 - The draw holds back any name that would leave the last person with only their own cluster.
-- Everyone can see who has pulled. Nobody can see who got whom, except the organizer, after a warning.
+- Everyone can see who has pulled. Nobody can see who got whom, except the organizer, who has to ask for the names first.
+- Only the person who pulled you and the organizer can read your wishlist.
 
 ## For the organizer
 
