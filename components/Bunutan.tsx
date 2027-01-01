@@ -9,7 +9,8 @@ import { FruitArt, FRUITS, LuckTray, savedFruits, saveFruits } from './Fruit';
 import { FxLayer, type Fx } from './Fx';
 import { PullDialog, type DialogMode } from './PullDialog';
 import { Scene } from './Scene';
-import { pop, setSound, showTune, soundOn } from './sound';
+import { pop, showTune } from './sound';
+import { SoundSwitch } from './SoundSwitch';
 
 const REFRESH_MS = 8000;
 
@@ -158,16 +159,6 @@ function Title({ text }: { text: string }) {
         </span>
       ))}
     </h1>
-  );
-}
-
-function SoundSwitch() {
-  const [on, setOn] = useState(true);
-  useEffect(() => setOn(soundOn()), []);
-  return (
-    <button className="link sound" onClick={() => { setSound(!on); setOn(!on); }}>
-      {on ? 'Turn sound off' : 'Turn sound on'}
-    </button>
   );
 }
 
